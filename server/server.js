@@ -15,8 +15,20 @@ const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+const allowedOrigins = new Set([
+  'http://localhost:5173',
+  'https://programwise.vercel.app',
+  ...(process.env.CLIENT_URL || '').split(',').map((origin) => origin.trim()).filter(Boolean)
+]);
+
+app.use(cors({
+  origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin))
+}));
 app.use(express.json());
+
+app.get('/', (req, res) => {
+  res.json({ service: 'ProgramWise API', api: '/api', health: '/api/health' });
+});
 
 // Health check
 app.get('/api/health', (req, res) => {
